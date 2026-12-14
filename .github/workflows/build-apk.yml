@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Master Empaque APK
 
 on:
   workflow_dispatch:
@@ -46,7 +46,7 @@ jobs:
           fi
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Almacén Dilmun" "com.dilmun.verificadorpedidos" --web-dir www
+          npx cap init "Master Empaque Dilmun" "com.dilmun.masterempaque" --web-dir www
           npx cap add android
           npx cap sync android
 
@@ -79,7 +79,7 @@ jobs:
                   target = os.path.join(mipmap_dir, fname)
                   if os.path.exists(target):
                       shutil.copyfile(out_base, target)
-          print("Icono Almacén Dilmun aplicado.")
+          print("Icono Master Empaque Dilmun aplicado.")
           PY
           fi
 
@@ -94,5 +94,5 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: almacen-dilmun-apk
+          name: master-empaque-dilmun-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
