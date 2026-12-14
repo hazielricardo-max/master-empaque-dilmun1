@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Master Empaque Dilmun</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --blue: #2563eb;
+      --blue-soft: rgba(37, 99, 235, 0.16);
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.16);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.18);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 12px;
+      line-height: 1.35;
+    }
+
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    input[type="file"],
+    input[type="search"],
+    input[type="date"],
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
+    .btn-success {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--red-soft);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fca5a5;
+    }
+
+    .status-line {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .fresco-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      margin-bottom: 12px;
+    }
+
+    .fresco-banner.inactive {
+      background: var(--green-soft);
+      border-color: rgba(34, 197, 94, 0.4);
+      color: #bbf7d0;
+    }
+
+    .order-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .order-main-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    .badge-num {
+      background: var(--blue);
+      color: #fff;
+      border-radius: 6px;
+    }
+
+    .badge-ok {
+      background: var(--green-soft);
+      color: #86efac;
+      border: 1px solid rgba(74, 222, 128, 0.35);
+    }
+
+    .badge-missing {
+      background: var(--red-soft);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.4);
+    }
+
+    .item-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+
+    .item-check.done {
+      opacity: 0.65;
+      background: rgba(22, 163, 74, 0.08);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .item-check input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--green);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .item-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-top {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 2px;
+    }
+
+    .cat-tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .cat-CONGELADO { background: #1d4ed8; color: #eff6ff; }
+    .cat-FRIO { background: #0f766e; color: #f0fdfa; }
+    .cat-SECO { background: #92400e; color: #fffbeb; }
+    .cat-FRESCO { background: #3f6212; color: #f7fee7; }
+
+    .item-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .item-check.done .item-name {
+      text-decoration: line-through;
+    }
+
+    .item-sku {
+      font-family: ui-monospace, monospace;
+      font-size: 0.76rem;
+      color: #93c5fd;
+      flex-shrink: 0;
+    }
+
+    .pack-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      align-items: end;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stepper button {
+      width: 30px;
+      height: 34px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .stepper input {
+      text-align: center;
+      padding: 6px 4px;
+      font-weight: 800;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: #ffffff;
+      color: #111827;
+      border-radius: 10px;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .master-header-print {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    table.master-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      color: #111827;
+    }
+
+    table.master-table th,
+    table.master-table td {
+      border: 1px solid #374151;
+      padding: 5px 6px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    table.master-table th {
+      background: #e5e7eb;
+      font-weight: 800;
+      font-size: 0.74rem;
+    }
+
+    table.master-table td.num,
+    table.master-table th.num {
+      text-align: center;
+      width: 58px;
+    }
+
+    table.master-table tr.totals-row td {
+      background: #f3f4f6;
+      font-weight: 800;
+    }
+
+    .empty-state {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0 !important;
+      }
+      .topbar,
+      #surtidoSection .panel,
+      #surtidoSection .fresco-banner,
+      #surtidoSection .order-card,
+      #masterSection .panel,
+      #masterSection .fresco-banner {
+        display: none !important;
+      }
+      #masterSection {
+        display: block !important;
+      }
+      .table-wrap {
+        border: none !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      table.master-table {
+        font-size: 10px !important;
+      }
+      table.master-table th,
+      table.master-table td {
+        padding: 3px 4px !important;
+        border-color: #000000 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <h1 class="brand-title">Master Empaque Dilmun</h1>
+        <p class="brand-sub">Surtido de pedidos, control de faltantes y concentración Master imprimible</p>
+      </div>
+      <nav class="nav-tabs" aria-label="Secciones de la aplicación">
+        <button type="button" class="tab-btn active" id="tabSurtido">1. Surtido y Empaque</button>
+        <button type="button" class="tab-btn" id="tabMaster">2. Master e Imprimir</button>
+      </nav>
+    </header>
+
+    <div id="frescoBanner" class="fresco-banner">
+      <span id="frescoBannerText">Categoría FRESCO activa hasta el 31/12/2026 (se suma a Bulto seco o Caja según el caso).</span>
+      <button type="button" class="btn" id="toggleFrescoOverrideBtn">Cambiar modo FRESCO</button>
+    </div>
+
+    <section id="surtidoSection">
+      <div class="panel">
+        <div class="controls-grid">
+          <div>
+            <label for="pdfFileInput">PDF Diario del Sistema</label>
+            <input type="file" id="pdfFileInput" accept="application/pdf" />
+          </div>
+          <div>
+            <label for="opDateInput">Fecha de Operación</label>
+            <input type="date" id="opDateInput" />
+          </div>
+          <div>
+            <label for="searchOrderInput">Buscar Pedido / Cliente / #DMN</label>
+            <input type="search" id="searchOrderInput" placeholder="Ej. #1, DMN729, Ruta 1, cliente..." />
+          </div>
+          <div>
+            <label for="filterRutaSelect">Filtrar por Ruta</label>
+            <select id="filterRutaSelect">
+              <option value="ALL">Todas las rutas</option>
+              <option value="1">Ruta 1</option>
+              <option value="2">Ruta 2</option>
+              <option value="3">Ruta 3</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row-actions">
+          <button type="button" class="btn btn-primary" id="goMasterBtn">Ver Master / Imprimir</button>
+          <button type="button" class="btn btn-danger" id="clearDayBtn">Limpiar día actual</button>
+        </div>
+        <div id="statusText" class="status-line">Sube el PDF diario del sistema para cargar los pedidos.</div>
+      </div>
+
+      <div id="ordersContainer">
+        <div class="empty-state">Aún no hay pedidos cargados. Selecciona el PDF del día para comenzar el surtido.</div>
+      </div>
+    </section>
+
+    <section id="masterSection" style="display: none;">
+      <div class="panel">
+        <div class="row-actions" style="margin-top: 0;">
+          <button type="button" class="btn btn-success" id="printMasterBtn">Imprimir Master (Wi-Fi / PDF)</button>
+          <button type="button" class="btn" id="backToSurtidoBtn">Volver a Surtido</button>
+        </div>
+        <div class="status-line">
+          Orden de columnas de empaque (de izquierda a derecha): <strong>Bulto seco</strong> · <strong>Caja</strong> · <strong>Hielera</strong> · <strong>Bulto frío</strong> · <strong>Empacador</strong> · <strong>#Pedido</strong>.
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="master-header-print">
+          <span>CONCENTRADO MASTER — ALMACÉN DILMUN</span>
+          <span id="masterDateLabel">Fecha: —</span>
+        </div>
+        <div id="masterTableContainer">
+          <div style="color: #4b5563; font-size: 0.85rem;">Carga un PDF y captura los datos de empaque para generar el Master.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    const STORAGE_KEY = "master_empaque_dilmun_state_v1";
+    const SKU_REGEX = /([A-Z]{2,6}[-_]?\d{3,6})/;
+    const SKU_GLOBAL = /[A-Z]{2,6}[-_]?\d{3,6}/gi;
+
+    const todayStr = (() => {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    })();
+
+    let state = {
+      opDate: todayStr,
+      frescoOverride: "AUTO", // AUTO | ON | OFF
+      orders: []
+    };
+
+    const tabSurtido = document.getElementById("tabSurtido");
+    const tabMaster = document.getElementById("tabMaster");
+    const surtidoSection = document.getElementById("surtidoSection");
+    const masterSection = document.getElementById("masterSection");
+    const pdfFileInput = document.getElementById("pdfFileInput");
+    const opDateInput = document.getElementById("opDateInput");
+    const searchOrderInput = document.getElementById("searchOrderInput");
+    const filterRutaSelect = document.getElementById("filterRutaSelect");
+    const statusText = document.getElementById("statusText");
+    const ordersContainer = document.getElementById("ordersContainer");
+    const masterTableContainer = document.getElementById("masterTableContainer");
+    const masterDateLabel = document.getElementById("masterDateLabel");
+    const frescoBanner = document.getElementById("frescoBanner");
+    const frescoBannerText = document.getElementById("frescoBannerText");
+    const toggleFrescoOverrideBtn = document.getElementById("toggleFrescoOverrideBtn");
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          state.opDate = parsed.opDate || todayStr;
+          state.frescoOverride = parsed.frescoOverride || "AUTO";
+          state.orders = Array.isArray(parsed.orders) ? parsed.orders : [];
+        }
+      } catch (_) {}
+    }
+
+    function isFrescoEnabled() {
+      if (state.frescoOverride === "ON") return true;
+      if (state.frescoOverride === "OFF") return false;
+      const dateRef = state.opDate || todayStr;
+      return dateRef < "2027-01-01";
+    }
+
+    function updateFrescoBanner() {
+      const enabled = isFrescoEnabled();
+      frescoBanner.classList.toggle("inactive", !enabled);
+      if (state.frescoOverride === "ON") {
+        frescoBannerText.textContent = "Categoría FRESCO forzada ACTIVA (modo manual).";
+      } else if (state.frescoOverride === "OFF") {
+        frescoBannerText.textContent = "Categoría FRESCO desactivada (modo 2027: solo Congelado, Frío y Seco).";
+      } else if (enabled) {
+        frescoBannerText.textContent = "Categoría FRESCO activa hasta el 31/12/2026 (se suma a Bulto seco o Caja según el caso).";
+      } else {
+        frescoBannerText.textContent = "A partir del 01/01/2027 FRESCO queda oculto; operación enfocada en Frío, Seco y Congelado.";
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function normalizeCategory(raw) {
+      const s = String(raw || "")
+        .toUpperCase()
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "");
+      if (s.includes("CONGELADO")) return "CONGELADO";
+      if (s.includes("FRIO")) return "FRIO";
+      if (s.includes("SECO")) return "SECO";
+      if (s.includes("FRESCO")) return "FRESCO";
+      return "SECO";
+    }
+
+    async function extractLinesFromPdf(file) {
+      const buffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+      const lines = [];
+
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const content = await page.getTextContent();
+        const rowsMap = new Map();
+
+        for (const item of content.items) {
+          if (!item.str || !item.str.trim()) continue;
+          const x = item.transform[4];
+          const y = Math.round(item.transform[5] * 2) / 2;
+          if (!rowsMap.has(y)) rowsMap.set(y, []);
+          rowsMap.get(y).push({ x, text: item.str.trim() });
+        }
+
+        const sortedYs = Array.from(rowsMap.keys()).sort((a, b) => b - a);
+        for (const y of sortedYs) {
+          const line = rowsMap
+            .get(y)
+            .sort((a, b) => a.x - b.x)
+            .map((part) => part.text)
+            .join(" ")
+            .replace(/\s+/g, " ")
+            .trim();
+          if (line) lines.push(line);
+        }
+      }
+      return lines;
+    }
+
+    function parseOrdersFromLines(lines) {
+      const ordersMap = new Map();
+      let currentKey = "";
+      let pendingNum = "";
+      let pendingRuta = "";
+      let pendingHorario = "";
+      let pendingCliente = "";
+      let pendingEnvio = "Almacen";
+      let pendingZona = "";
+
+      function ensureOrder(key, init = {}) {
+        if (!ordersMap.has(key)) {
+          ordersMap.set(key, {
+            id: key,
+            num: init.num || "",
+            dmn: init.dmn || "",
+            cliente: init.cliente || "",
+            horario: init.horario || "",
+            ruta: init.ruta || "",
+            envio: init.envio || "Almacen",
+            zona: init.zona || "",
+            items: [],
+            packing: {
+              bultoSeco: 0,
+              caja: 0,
+              hielera: 0,
+              bultoFrio: 0,
+              empacador: ""
+            }
+          });
+        } else {
+          const ord = ordersMap.get(key);
+          if (init.num && !ord.num) ord.num = init.num;
+          if (init.dmn && !ord.dmn) ord.dmn = init.dmn;
+          if (init.cliente && !ord.cliente) ord.cliente = init.cliente;
+          if (init.horario && !ord.horario) ord.horario = init.horario;
+          if (init.ruta && !ord.ruta) ord.ruta = init.ruta;
+          if (init.envio && ord.envio === "Almacen") ord.envio = init.envio;
+          if (init.zona && !ord.zona) ord.zona = init.zona;
+        }
+        return ordersMap.get(key);
+      }
+
+      for (const line of lines) {
+        const numMatch = line.match(/(?:^|\s)#\s*(\d{1,3})(?=\s|$)/);
+        if (numMatch) {
+          pendingNum = numMatch[1];
+          if (currentKey && ordersMap.has(currentKey)) {
+            const cur = ordersMap.get(currentKey);
+            if (!cur.num) {
+              cur.num = pendingNum;
+            } else if (cur.items.length > 0 && cur.num !== pendingNum) {
+              currentKey = "";
+            }
+          }
+        }
+
+        const rutaMatch = line.match(/RUTA\s*([123])/i);
+        if (rutaMatch) {
+          pendingRuta = rutaMatch[1];
+          if (currentKey && ordersMap.has(currentKey) && !ordersMap.get(currentKey).ruta) {
+            ordersMap.get(currentKey).ruta = pendingRuta;
+          }
+        }
+
+        const horarioMatch = line.match(/(\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2})/);
+        if (horarioMatch) {
+          pendingHorario = horarioMatch[1].replace(/\s+/g, "");
+          if (currentKey && ordersMap.has(currentKey) && !ordersMap.get(currentKey).horario) {
+            ordersMap.get(currentKey).horario = pendingHorario;
+          }
+        }
+
+        const dmnMatch = line.match(/#(DMN\d+)/i);
+        if (dmnMatch) {
+          const dmn = "#" + dmnMatch[1].toUpperCase();
+          currentKey = dmn;
+          ensureOrder(dmn, {
+            num: pendingNum,
+            dmn,
+            cliente: pendingCliente,
+            horario: pendingHorario,
+            ruta: pendingRuta,
+            envio: pendingEnvio,
+            zona: pendingZona
+          });
+          pendingNum = "";
+          pendingCliente = "";
+          continue;
+        }
+
+        if (
+          line.length >= 3 &&
+          line.length <= 55 &&
+          !line.includes("#") &&
+          !/^(RUTA\s*[123]|Tel[eé]fono:|C\.P\.|CONGELADO|FRIO|FRÍO|SECO|FRESCO)/i.test(line) &&
+          !/(CONGELADO|FRIO|FRÍO|SECO|FRESCO)/i.test(line) &&
+          !SKU_REGEX.test(line)
+        ) {
+          if (currentKey && ordersMap.has(currentKey) && !ordersMap.get(currentKey).cliente && ordersMap.get(currentKey).items.length === 0) {
+            ordersMap.get(currentKey).cliente = line;
+          } else {
+            pendingCliente = line;
+          }
+        }
+
+        const catMatch = line.match(/(CONGELADO|FRIO|FRÍO|SECO|FRESCO)/i);
+        const skuMatch = line.match(SKU_REGEX);
+        if (catMatch || skuMatch) {
+          const category = normalizeCategory(catMatch ? catMatch[1] : "SECO");
+          const sku = skuMatch ? skuMatch[1].toUpperCase() : "";
+          const qtyMatch = line.match(/(?:^|\s)(\d{1,2})\s+(?=[A-ZÁÉÍÓÚÑa-z])/);
+          const qty = qtyMatch ? parseInt(qtyMatch[1], 10) : 1;
+
+          const title = line
+            .replace(/(CONGELADO|FRIO|FRÍO|SECO|FRESCO)/gi, " ")
+            .replace(SKU_GLOBAL, " ")
+            .replace(/(?:^|\s)\d{1,2}(?=\s)/g, " ")
+            .replace(/\s+/g, " ")
+            .trim() || sku || "Producto";
+
+          if (!currentKey) {
+            currentKey = pendingNum ? `PED_${pendingNum}` : `PED_${ordersMap.size + 1}`;
+          }
+
+          const target = ensureOrder(currentKey, {
+            num: pendingNum,
+            cliente: pendingCliente,
+            horario: pendingHorario,
+            ruta: pendingRuta,
+            envio: pendingEnvio,
+            zona: pendingZona
+          });
+
+          target.items.push({
+            id: `${target.id}_it_${target.items.length}`,
+            category,
+            qty,
+            title,
+            sku,
+            checked: false
+          });
+        }
+      }
+
+      return Array.from(ordersMap.values()).filter((o) => o.items.length > 0);
+    }
+
+    function setTab(active) {
+      const isMaster = active === "master";
+      tabSurtido.classList.toggle("active", !isMaster);
+      tabMaster.classList.toggle("active", isMaster);
+      surtidoSection.style.display = isMaster ? "none" : "block";
+      masterSection.style.display = isMaster ? "block" : "none";
+      if (isMaster) {
+        renderMaster();
+      }
+    }
+
+    function renderSurtido() {
+      const q = (searchOrderInput.value || "").trim().toLowerCase();
+      const rutaFilter = filterRutaSelect.value;
+      const showFresco = isFrescoEnabled();
+
+      const visibleOrders = state.orders.filter((ord) => {
+        if (rutaFilter !== "ALL" && String(ord.ruta || "") !== rutaFilter) return false;
+        if (!q) return true;
+        const hay = `${ord.num} ${ord.dmn} ${ord.cliente} ${ord.ruta} ${ord.zona}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (!visibleOrders.length) {
+        ordersContainer.innerHTML = `<div class="empty-state">No hay pedidos que coincidan con el filtro seleccionado.</div>`;
+        return;
+      }
+
+      ordersContainer.innerHTML = visibleOrders
+        .map((ord) => {
+          const displayedItems = ord.items.filter((it) => showFresco || it.category !== "FRESCO");
+          const totalCount = displayedItems.length;
+          const checkedCount = displayedItems.filter((it) => it.checked).length;
+          const missingCount = Math.max(0, totalCount - checkedCount);
+
+          const statusBadge =
+            missingCount === 0 && totalCount > 0
+              ? `<span class="badge badge-ok">Completo (${checkedCount}/${totalCount})</span>`
+              : `<span class="badge badge-missing">Faltan ${missingCount} de ${totalCount}</span>`;
+
+          const itemsHtml = displayedItems
+            .map(
+              (it) => `
+              <label class="item-check ${it.checked ? "done" : ""}">
+                <input type="checkbox" data-order-id="${escapeHtml(ord.id)}" data-item-id="${escapeHtml(it.id)}" ${it.checked ? "checked" : ""} />
+                <div class="item-body">
+                  <div class="item-top">
+                    <span class="cat-tag cat-${escapeHtml(it.category)}">${escapeHtml(it.category)}</span>
+                    <strong>x${escapeHtml(it.qty)}</strong>
+                  </div>
+                  <div class="item-name">${escapeHtml(it.title)}</div>
+                </div>
+                <span class="item-sku">${escapeHtml(it.sku || "—")}</span>
+              </label>
+            `
+            )
+            .join("");
+
+          return `
+            <article class="order-card">
+              <div class="order-header">
+                <div class="order-main-title">
+                  <span class="badge badge-num">#${escapeHtml(ord.num || "?")}</span>
+                  <span>${escapeHtml(ord.dmn || ord.id)}</span>
+                  <span>— ${escapeHtml(ord.cliente || "Cliente sin nombre")}</span>
+                </div>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                  <span style="font-size:0.8rem; color:var(--muted);">
+                    ${ord.ruta ? "Ruta " + escapeHtml(ord.ruta) : ""}
+                    ${ord.horario ? " · " + escapeHtml(ord.horario) : ""}
+                  </span>
+                  ${statusBadge}
+                </div>
+              </div>
+
+              <div>${itemsHtml || `<div style="font-size:0.82rem; color:var(--muted);">Sin productos visibles para este filtro.</div>`}</div>
+
+              <div class="pack-box">
+                <div>
+                  <label>Bulto seco</label>
+                  <div class="stepper">
+                    <button type="button" data-step="-1" data-order-id="${escapeHtml(ord.id)}" data-field="bultoSeco">-</button>
+                    <input type="number" min="0" value="${Number(ord.packing.bultoSeco || 0)}" data-order-id="${escapeHtml(ord.id)}" data-field="bultoSeco" />
+                    <button type="button" data-step="1" data-order-id="${escapeHtml(ord.id)}" data-field="bultoSeco">+</button>
+                  </div>
+                </div>
+
+                <div>
+                  <label>Caja</label>
+                  <div class="stepper">
+                    <button type="button" data-step="-1" data-order-id="${escapeHtml(ord.id)}" data-field="caja">-</button>
+                    <input type="number" min="0" value="${Number(ord.packing.caja || 0)}" data-order-id="${escapeHtml(ord.id)}" data-field="caja" />
+                    <button type="button" data-step="1" data-order-id="${escapeHtml(ord.id)}" data-field="caja">+</button>
+                  </div>
+                </div>
+
+                <div>
+                  <label>Hielera</label>
+                  <div class="stepper">
+                    <button type="button" data-step="-1" data-order-id="${escapeHtml(ord.id)}" data-field="hielera">-</button>
+                    <input type="number" min="0" value="${Number(ord.packing.hielera || 0)}" data-order-id="${escapeHtml(ord.id)}" data-field="hielera" />
+                    <button type="button" data-step="1" data-order-id="${escapeHtml(ord.id)}" data-field="hielera">+</button>
+                  </div>
+                </div>
+
+                <div>
+                  <label>Bulto frío</label>
+                  <div class="stepper">
+                    <button type="button" data-step="-1" data-order-id="${escapeHtml(ord.id)}" data-field="bultoFrio">-</button>
+                    <input type="number" min="0" value="${Number(ord.packing.bultoFrio || 0)}" data-order-id="${escapeHtml(ord.id)}" data-field="bultoFrio" />
+                    <button type="button" data-step="1" data-order-id="${escapeHtml(ord.id)}" data-field="bultoFrio">+</button>
+                  </div>
+                </div>
+
+                <div>
+                  <label>Empacador</label>
+                  <input type="text" placeholder="Ej. Julio/Gpe" value="${escapeHtml(ord.packing.empacador || "")}" data-order-id="${escapeHtml(ord.id)}" data-field="empacador" />
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function renderMaster() {
+      masterDateLabel.textContent = `Fecha: ${state.opDate || todayStr}`;
+      if (!state.orders.length) {
+        masterTableContainer.innerHTML = `<div style="color:#4b5563; font-size:0.85rem;">No hay pedidos cargados para mostrar en el Master.</div>`;
+        return;
+      }
+
+      let sumSeco = 0;
+      let sumCaja = 0;
+      let sumHielera = 0;
+      let sumFrio = 0;
+
+      const rowsHtml = state.orders
+        .map((ord, idx) => {
+          const p = ord.packing || {};
+          const seco = Number(p.bultoSeco || 0);
+          const caja = Number(p.caja || 0);
+          const hielera = Number(p.hielera || 0);
+          const frio = Number(p.bultoFrio || 0);
+          const pedidoRef = ord.num || String(idx + 1);
+
+          sumSeco += seco;
+          sumCaja += caja;
+          sumHielera += hielera;
+          sumFrio += frio;
+
+          return `
+            <tr>
+              <td>${escapeHtml(ord.dmn || ord.id)}</td>
+              <td>${escapeHtml(ord.cliente || "")}</td>
+              <td>${escapeHtml(ord.horario || "")}</td>
+              <td class="num">${escapeHtml(ord.ruta || "")}</td>
+              <td class="num">${escapeHtml(pedidoRef)}</td>
+              <td>${escapeHtml(ord.envio || "Almacen")}</td>
+              <td>${escapeHtml(ord.zona || "")}</td>
+              <td class="num">${seco || ""}</td>
+              <td class="num">${caja || ""}</td>
+              <td class="num">${hielera || ""}</td>
+              <td class="num">${frio || ""}</td>
+              <td>${escapeHtml(p.empacador || "")}</td>
+              <td class="num">${escapeHtml(pedidoRef)}</td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      masterTableContainer.innerHTML = `
+        <table class="master-table">
+          <thead>
+            <tr>
+              <th>Pedido</th>
+              <th>Cliente</th>
+              <th>Horario cliente</th>
+              <th class="num">Ruta</th>
+              <th class="num">#Pedido</th>
+              <th>ENVIO</th>
+              <th>Zona</th>
+              <th class="num">Bulto seco</th>
+              <th class="num">Caja</th>
+              <th class="num">Hielera</th>
+              <th class="num">Bulto frío</th>
+              <th>Empacador</th>
+              <th class="num">#Pedido</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+            <tr class="totals-row">
+              <td colspan="7" style="text-align:right;">TOTAL CONCENTRADO:</td>
+              <td class="num">${sumSeco}</td>
+              <td class="num">${sumCaja}</td>
+              <td class="num">${sumHielera}</td>
+              <td class="num">${sumFrio}</td>
+              <td colspan="2"></td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    pdfFileInput.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      statusText.textContent = "Leyendo PDF del sistema...";
+      try {
+        const lines = await extractLinesFromPdf(file);
+        const parsedOrders = parseOrdersFromLines(lines);
+        state.orders = parsedOrders;
+        saveState();
+        updateFrescoBanner();
+        renderSurtido();
+        statusText.textContent = `Cargados ${parsedOrders.length} pedidos desde ${file.name}.`;
+      } catch (err) {
+        statusText.textContent = "No se pudo leer el PDF: " + (err && err.message ? err.message : "error desconocido");
+      }
+    });
+
+    opDateInput.addEventListener("change", () => {
+      state.opDate = opDateInput.value || todayStr;
+      saveState();
+      updateFrescoBanner();
+      renderSurtido();
+    });
+
+    toggleFrescoOverrideBtn.addEventListener("click", () => {
+      const orderCycle = ["AUTO", "ON", "OFF"];
+      const idx = orderCycle.indexOf(state.frescoOverride);
+      state.frescoOverride = orderCycle[(idx + 1) % orderCycle.length];
+      saveState();
+      updateFrescoBanner();
+      renderSurtido();
+    });
+
+    ordersContainer.addEventListener("change", (e) => {
+      const target = e.target;
+      if (target.matches('input[type="checkbox"][data-order-id][data-item-id]')) {
+        const ord = state.orders.find((o) => o.id === target.dataset.orderId);
+        if (!ord) return;
+        const item = ord.items.find((it) => it.id === target.dataset.itemId);
+        if (!item) return;
+        item.checked = target.checked;
+        saveState();
+        renderSurtido();
+        return;
+      }
+
+      if (target.matches("input[data-order-id][data-field]")) {
+        const ord = state.orders.find((o) => o.id === target.dataset.orderId);
+        if (!ord) return;
+        const field = target.dataset.field;
+        if (field === "empacador") {
+          ord.packing.empacador = target.value;
+        } else {
+          ord.packing[field] = Math.max(0, parseInt(target.value || "0", 10) || 0);
+          target.value = ord.packing[field];
+        }
+        saveState();
+      }
+    });
+
+    ordersContainer.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-step][data-order-id][data-field]");
+      if (!btn) return;
+      const ord = state.orders.find((o) => o.id === btn.dataset.orderId);
+      if (!ord) return;
+      const field = btn.dataset.field;
+      const delta = parseInt(btn.dataset.step, 10) || 0;
+      const current = Number(ord.packing[field] || 0);
+      ord.packing[field] = Math.max(0, current + delta);
+      saveState();
+      renderSurtido();
+    });
+
+    searchOrderInput.addEventListener("input", renderSurtido);
+    filterRutaSelect.addEventListener("change", renderSurtido);
+
+    tabSurtido.addEventListener("click", () => setTab("surtido"));
+    tabMaster.addEventListener("click", () => setTab("master"));
+    document.getElementById("goMasterBtn").addEventListener("click", () => setTab("master"));
+    document.getElementById("backToSurtidoBtn").addEventListener("click", () => setTab("surtido"));
+    document.getElementById("printMasterBtn").addEventListener("click", () => {
+      renderMaster();
+      window.print();
+    });
+
+    document.getElementById("clearDayBtn").addEventListener("click", () => {
+      state.orders = [];
+      saveState();
+      renderSurtido();
+      renderMaster();
+      statusText.textContent = "Día actual limpiado.";
+    });
+
+    loadState();
+    opDateInput.value = state.opDate || todayStr;
+    updateFrescoBanner();
+    renderSurtido();
+  </script>
+</body>
+</html>
